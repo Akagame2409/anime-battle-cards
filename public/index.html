@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anime Battle Cards ⚔️</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="bg-fx"></div>
+
+<!-- ══════════ LOBBY ══════════ -->
+<section id="screen-lobby" class="screen active">
+  <div class="lobby-box">
+    <h1 class="logo">ANIME<span>BATTLE</span>CARDS</h1>
+    <p class="tagline">Cartas de personagens lendários • Ranks D → SSS • Golpes famosos em vídeo</p>
+    <input id="inp-name" maxlength="20" placeholder="Seu nome de invocador" autocomplete="off">
+    <button id="btn-create" class="btn primary">⚔️ Criar sala</button>
+    <div class="join-row">
+      <input id="inp-code" maxlength="5" placeholder="CÓDIGO" autocomplete="off">
+      <button id="btn-join" class="btn">Entrar na sala</button>
+    </div>
+    <div id="lobby-wait" class="hidden">
+      <p>Sala criada! Código:</p>
+      <div id="room-code" class="room-code"></div>
+      <p class="hint">Envie o código para seu rival. A batalha começa quando ele entrar…</p>
+      <div class="spinner"></div>
+    </div>
+    <p class="hint">Dois jogadores, um código de sala. Cada um escolhe 5 cartas no draft e batalha por turnos.</p>
+  </div>
+</section>
+
+<!-- ══════════ DRAFT ══════════ -->
+<section id="screen-draft" class="screen">
+  <header class="topbar">
+    <div id="draft-status" class="status"></div>
+    <div class="room-tag">SALA <b id="draft-code"></b></div>
+  </header>
+  <div class="draft-layout">
+    <div>
+      <h2 class="section-title">Escolha sua carta</h2>
+      <div id="draft-pool" class="card-grid"></div>
+    </div>
+    <aside class="teams-side">
+      <h3 id="draft-me-title">Sua equipe</h3>
+      <div id="draft-my-team" class="mini-list"></div>
+      <h3 id="draft-foe-title">Equipe rival</h3>
+      <div id="draft-foe-team" class="mini-list"></div>
+    </aside>
+  </div>
+</section>
+
+<!-- ══════════ BATALHA ══════════ -->
+<section id="screen-battle" class="screen">
+  <header class="topbar">
+    <div id="battle-status" class="status"></div>
+    <div class="room-tag">SALA <b id="battle-code"></b></div>
+  </header>
+  <div class="arena" id="arena">
+    <div class="side foe">
+      <div class="side-head"><span id="foe-name"></span><div id="foe-team" class="mini-list row"></div></div>
+      <div id="foe-active" class="active-slot"></div>
+    </div>
+    <div id="fx-layer"></div>
+    <div class="side me">
+      <div id="my-active" class="active-slot"></div>
+      <div class="side-head"><span id="me-name"></span><div id="my-team" class="mini-list row"></div></div>
+    </div>
+  </div>
+  <div class="controls">
+    <button id="btn-attack" class="btn primary">👊 Atacar</button>
+    <button id="btn-special" class="btn special">🌟 Especial <span class="cost">3⚡</span></button>
+    <span class="hint switch-hint">Trocar: clique numa carta da sua equipe (gasta o turno)</span>
+  </div>
+  <div id="battle-log" class="log"></div>
+</section>
+
+<!-- ══════════ MODAL DO GOLPE (YouTube) ══════════ -->
+<div id="clip-modal" class="modal hidden">
+  <div class="clip-box">
+    <div class="clip-head">
+      <div id="clip-title" class="clip-title"></div>
+      <div id="clip-sub" class="clip-sub"></div>
+    </div>
+    <div class="clip-frame">
+      <iframe id="clip-iframe" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+    <div class="clip-foot">
+      <span class="hint">🔊 Ative o som no player se quiser ouvir o golpe</span>
+      <button id="btn-clip-close" class="btn primary">Continuar batalha ▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ FIM DE JOGO ══════════ -->
+<div id="over-modal" class="modal hidden">
+  <div class="over-box">
+    <div id="over-emoji" class="over-emoji"></div>
+    <h2 id="over-title"></h2>
+    <p id="over-sub" class="hint"></p>
+    <button id="btn-rematch" class="btn primary">🔁 Revanche</button>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="/shared/cards.js"></script>
+<script src="/game.js"></script>
+</body>
+</html>

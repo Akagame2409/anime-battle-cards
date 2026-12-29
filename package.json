@@ -1,0 +1,16 @@
+{
+  "name": "anime-battle-cards",
+  "version": "1.0.0",
+  "description": "Battle card multiplayer de anime com ranks D→SSS, transformações e clipes dos golpes famosos no YouTube",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/simulate.js"
+  },
+  "keywords": ["anime", "card-game", "multiplayer", "websocket", "battle-cards"],
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "ws": "^8.23.4"
+  }
+}
