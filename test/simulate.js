@@ -9,7 +9,7 @@ const URL = process.env.URL || 'ws://localhost:3000';
 
 function client(name) {
   const ws = new WebSocket(URL);
-  const c = { ws, name, you: null, state: null, events: [], errors: [], clips: 0, code: null };
+  const c = { ws, name, you: null, state: null, events: [], errors: [], presentations: 0, code: null };
   ws.on('message', raw => {
     const m = JSON.parse(raw.toString());
     if (m.t === 'room') { if (m.you !== undefined) c.you = m.you; c.code = m.code; }
@@ -17,7 +17,7 @@ function client(name) {
     if (m.t === 'state') {
       c.state = m.state;
       c.events.push(...m.events);
-      c.clips += m.events.filter(e => e.type === 'clip').length;
+      c.presentations += m.events.filter(e => e.type === 'cinematic').length;
     }
     if (m.t === 'error') c.errors.push(m.msg);
   });
@@ -77,7 +77,7 @@ function assert(cond, msg) {
   }
   await waitUntil(() => a.state.phase === 'battle', 'início da batalha');
   assert(a.state.players[0].team.length === 5 && a.state.players[1].team.length === 5, 'cada jogador tem 5 cartas');
-  assert(a.clips >= 2 && b.clips >= 2, 'clipes de ativação enviados aos dois jogadores');
+  assert(a.presentations >= 2 && b.presentations >= 2, 'apresentações de ativação enviadas aos dois jogadores');
   console.log('  Times: Ash =', a.state.players[0].team.map(t => t.id).join(', '));
   console.log('         Gary =', a.state.players[1].team.map(t => t.id).join(', '));
 
@@ -110,11 +110,11 @@ function assert(cond, msg) {
   }
   assert(a.state.phase === 'over', 'batalha terminou em ' + turns + ' turnos');
   assert(a.state.winner === 0 || a.state.winner === 1, 'vencedor definido: ' + a.state.players[a.state.winner].name);
-  assert(specials > 0, specials + ' golpes especiais usados (com clipe)');
+  assert(specials > 0, specials + ' golpes especiais usados com apresentação visual');
   assert(switches > 0, switches + ' trocas de carta (incl. obrigatórias)');
   const loser = a.state.players[1 - a.state.winner];
   assert(loser.team.every(t => t.hp === 0), 'todas as cartas do perdedor caíram');
-  assert(a.clips === b.clips, 'clipes sincronizados para os dois jogadores (' + a.clips + ')');
+  assert(a.presentations === b.presentations, 'apresentações sincronizadas para os dois jogadores (' + a.presentations + ')');
 
   console.log('4) Revanche…');
   a.send({ t: 'rematch' });

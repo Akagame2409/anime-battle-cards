@@ -3,95 +3,170 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Anime Battle Cards ⚔️</title>
+<title>Anime Clash — Battle Cards</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <div id="bg-fx"></div>
+<div class="ambient ambient-a" aria-hidden="true"></div>
+<div class="ambient ambient-b" aria-hidden="true"></div>
 
 <!-- ══════════ LOBBY ══════════ -->
 <section id="screen-lobby" class="screen active">
-  <div class="lobby-box">
-    <h1 class="logo">ANIME<span>BATTLE</span>CARDS</h1>
-    <p class="tagline">Cartas de personagens lendários • Ranks D → SSS • Golpes famosos em vídeo</p>
-    <input id="inp-name" maxlength="20" placeholder="Seu nome de invocador" autocomplete="off">
-    <button id="btn-create" class="btn primary">⚔️ Criar sala</button>
-    <div class="join-row">
-      <input id="inp-code" maxlength="5" placeholder="CÓDIGO" autocomplete="off">
-      <button id="btn-join" class="btn">Entrar na sala</button>
-    </div>
-    <div id="lobby-wait" class="hidden">
-      <p>Sala criada! Código:</p>
-      <div id="room-code" class="room-code"></div>
-      <p class="hint">Envie o código para seu rival. A batalha começa quando ele entrar…</p>
-      <div class="spinner"></div>
-    </div>
-    <p class="hint">Dois jogadores, um código de sala. Cada um escolhe 5 cartas no draft e batalha por turnos.</p>
+  <div class="lobby-shell">
+    <header class="brand-bar">
+      <a class="brand-lockup" href="/" aria-label="Anime Clash, início">
+        <span class="brand-mark">AC</span>
+        <span class="brand-name">ANIME <b>CLASH</b><small>BATTLE CARDS</small></span>
+      </a>
+      <span class="online-chip"><i></i> DUELO ONLINE</span>
+      <a class="download-link" href="/download/anime-clash.zip" download="anime-clash.zip">
+        <span>BAIXAR JOGO</span><b>↓ ZIP</b>
+      </a>
+    </header>
+    <main class="lobby-hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span>01</span> MONTE SEU DECK. ENTRE NA ARENA.</p>
+        <h1>Cartas na mão.<br><em>Luta sem limites.</em></h1>
+        <p class="hero-description">Escolha seus guerreiros, prepare suas ações e vire o jogo no momento certo. Cada carta muda o rumo da batalha.</p>
+        <div class="lobby-box">
+          <label class="field-label" for="inp-name">NOME DE COMBATE</label>
+          <input id="inp-name" maxlength="20" placeholder="Como vão te chamar?" autocomplete="off">
+          <button id="btn-create" class="btn primary"><span>CRIAR DESAFIO</span><b>↗</b></button>
+          <div class="form-divider"><span>OU ENTRE COM UM CÓDIGO</span></div>
+          <div class="join-row">
+            <input id="inp-code" maxlength="5" placeholder="CÓDIGO" autocomplete="off" aria-label="Código da sala">
+            <button id="btn-join" class="btn"><span>ENTRAR</span><b>→</b></button>
+          </div>
+          <div id="lobby-wait" class="lobby-wait hidden">
+            <p>DESAFIO CRIADO · CÓDIGO DA SALA</p>
+            <div id="room-code" class="room-code"></div>
+            <p class="hint">Compartilhe com seu rival. A seleção começa quando ele entrar.</p>
+            <div class="spinner"></div>
+          </div>
+        </div>
+        <div class="hero-foot"><span>⚡</span> ESTRATÉGIA <i></i> AÇÃO <i></i> IMPACTO</div>
+      </div>
+      <div class="hero-art" aria-label="Carta ilustrativa com lutador original">
+        <div class="art-orbit orbit-one"></div>
+        <div class="art-orbit orbit-two"></div>
+        <div class="hero-spark spark-one">✦</div>
+        <div class="hero-spark spark-two">✧</div>
+        <div class="showcase-card">
+          <div class="showcase-top"><span>PERSONAGEM EM DESTAQUE</span><b>01</b></div>
+          <div class="showcase-art"><span class="showcase-fighter" aria-hidden="true"></span></div>
+          <div class="showcase-bottom"><span>LUTADOR ORIGINAL</span><b>ARQUÉTIPO DE ENERGIA</b></div>
+          <div class="showcase-rank">S</div>
+        </div>
+        <div class="art-caption"><span class="caption-line"></span><span>DESPERTE SEU PODER</span></div>
+      </div>
+    </main>
+    <footer class="lobby-footer">
+      <span>ANIME CLASH <b>·</b> BATTLE CARD ARENA</span>
+      <span>DUELOS 1V1 <b>·</b> JOGUE COM AMIGOS</span>
+    </footer>
+    <p class="hint lobby-hint">Crie uma sala e compartilhe o código. Cada jogador escolhe 5 cartas antes do duelo.</p>
   </div>
 </section>
 
 <!-- ══════════ DRAFT ══════════ -->
 <section id="screen-draft" class="screen">
-  <header class="topbar">
-    <div id="draft-status" class="status"></div>
-    <div class="room-tag">SALA <b id="draft-code"></b></div>
-  </header>
-  <div class="draft-layout">
-    <div>
-      <h2 class="section-title">Escolha sua carta</h2>
-      <div id="draft-pool" class="card-grid"></div>
-    </div>
-    <aside class="teams-side">
-      <h3 id="draft-me-title">Sua equipe</h3>
-      <div id="draft-my-team" class="mini-list"></div>
-      <h3 id="draft-foe-title">Equipe rival</h3>
-      <div id="draft-foe-team" class="mini-list"></div>
-    </aside>
+  <div class="game-shell">
+    <header class="game-header">
+      <a class="brand-lockup compact" href="/" aria-label="Anime Clash">
+        <span class="brand-mark">AC</span>
+        <span class="brand-name">ANIME <b>CLASH</b><small>BATTLE CARDS</small></span>
+      </a>
+      <div id="draft-status" class="status"></div>
+      <div class="room-tag"><span>SALA</span><b id="draft-code"></b></div>
+    </header>
+    <main class="draft-layout">
+      <div class="draft-main">
+        <div class="section-heading">
+          <div><p class="eyebrow"><span>FASE 01</span> ESCOLHA SUA EQUIPE</p><h2>Monte seu <em>esquadrão</em></h2></div>
+          <span class="draft-tip">Selecione uma carta para adicioná-la ao seu time</span>
+        </div>
+        <div id="draft-pool" class="card-grid"></div>
+      </div>
+      <aside class="teams-side">
+        <div class="team-panel">
+          <h3 id="draft-me-title">SUA EQUIPE</h3>
+          <div id="draft-my-team" class="mini-list"></div>
+        </div>
+        <div class="team-panel enemy-panel">
+          <h3 id="draft-foe-title">EQUIPE RIVAL</h3>
+          <div id="draft-foe-team" class="mini-list"></div>
+        </div>
+        <div class="draft-note"><span>✦</span> Equilibre ataque, defesa e velocidade para dominar a arena.</div>
+      </aside>
+    </main>
   </div>
 </section>
 
 <!-- ══════════ BATALHA ══════════ -->
 <section id="screen-battle" class="screen">
-  <header class="topbar">
-    <div id="battle-status" class="status"></div>
-    <div class="room-tag">SALA <b id="battle-code"></b></div>
-  </header>
-  <div class="arena" id="arena">
-    <div class="side foe">
-      <div class="side-head"><span id="foe-name"></span><div id="foe-team" class="mini-list row"></div></div>
-      <div id="foe-active" class="active-slot"></div>
-    </div>
-    <div id="fx-layer"></div>
-    <div class="side me">
-      <div id="my-active" class="active-slot"></div>
-      <div class="side-head"><span id="me-name"></span><div id="my-team" class="mini-list row"></div></div>
-    </div>
+  <div class="game-shell">
+    <header class="game-header">
+      <a class="brand-lockup compact" href="/" aria-label="Anime Clash">
+        <span class="brand-mark">AC</span>
+        <span class="brand-name">ANIME <b>CLASH</b><small>BATTLE CARDS</small></span>
+      </a>
+      <div id="battle-status" class="status"></div>
+      <div class="room-tag"><span>SALA</span><b id="battle-code"></b></div>
+    </header>
+    <main class="battle-layout">
+      <div class="arena" id="arena">
+        <div class="arena-grid" aria-hidden="true"></div>
+        <div class="arena-light light-left" aria-hidden="true"></div>
+        <div class="arena-light light-right" aria-hidden="true"></div>
+        <div class="arena-topline">
+          <div class="combatant foe">
+            <div class="combatant-info"><span class="combatant-dot"></span><span id="foe-name"></span><b>RIVAL</b></div>
+            <div id="foe-team" class="mini-list row"></div>
+          </div>
+          <div class="round-mark"><span>ARENA</span><b>VS</b></div>
+          <div class="combatant me">
+            <div class="combatant-info"><span class="combatant-dot"></span><span id="me-name"></span><b>VOCÊ</b></div>
+            <div id="my-team" class="mini-list row"></div>
+          </div>
+        </div>
+        <div class="fight-stage">
+          <div class="stage-floor" aria-hidden="true"></div>
+          <div id="foe-active" class="active-slot foe-active"></div>
+          <div class="stage-center" aria-hidden="true"><span>⚡</span><b>VS</b><i></i></div>
+          <div id="move-cinematic" class="move-cinematic hidden" aria-live="polite">
+            <div class="cinematic-flare" aria-hidden="true"></div>
+            <span id="move-kicker">GOLPE ESPECIAL</span>
+            <b id="move-title"></b>
+            <small id="move-sub"></small>
+          </div>
+          <div id="my-active" class="active-slot my-active"></div>
+          <div id="fx-layer"></div>
+        </div>
+        <div class="arena-caption"><span>✦</span> A ARENA É SUA</div>
+      </div>
+      <section class="action-dock" aria-label="Ações de combate">
+        <div class="dock-heading">
+          <div><p class="eyebrow"><span id="battle-action-label">SEU TURNO</span></p><h2>Escolha sua <em>ação</em></h2></div>
+          <span id="switch-hint" class="switch-hint">Troque de carta tocando em um aliado</span>
+        </div>
+        <div class="controls">
+          <button id="btn-attack" class="action-card attack-action">
+            <span class="action-icon">✦</span><span class="action-copy"><b>ATAQUE BÁSICO</b><small>Golpe rápido · carrega energia</small></span><span class="action-arrow">↗</span>
+          </button>
+          <button id="btn-special" class="action-card special-action">
+            <span class="action-icon">✺</span><span class="action-copy"><b>GOLPE ESPECIAL</b><small>Técnica da carta · custo 3 energia</small></span><span class="action-cost">3 <i>⚡</i></span>
+          </button>
+        </div>
+      </section>
+      <details class="battle-history">
+        <summary>HISTÓRICO DA BATALHA <span>＋</span></summary>
+        <div id="battle-log" class="log"></div>
+      </details>
+    </main>
   </div>
-  <div class="controls">
-    <button id="btn-attack" class="btn primary">👊 Atacar</button>
-    <button id="btn-special" class="btn special">🌟 Especial <span class="cost">3⚡</span></button>
-    <span class="hint switch-hint">Trocar: clique numa carta da sua equipe (gasta o turno)</span>
-  </div>
-  <div id="battle-log" class="log"></div>
 </section>
-
-<!-- ══════════ MODAL DO GOLPE (YouTube) ══════════ -->
-<div id="clip-modal" class="modal hidden">
-  <div class="clip-box">
-    <div class="clip-head">
-      <div id="clip-title" class="clip-title"></div>
-      <div id="clip-sub" class="clip-sub"></div>
-    </div>
-    <div class="clip-frame">
-      <iframe id="clip-iframe" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-    </div>
-    <div class="clip-foot">
-      <span class="hint">🔊 Ative o som no player se quiser ouvir o golpe</span>
-      <button id="btn-clip-close" class="btn primary">Continuar batalha ▶</button>
-    </div>
-  </div>
-</div>
 
 <!-- ══════════ FIM DE JOGO ══════════ -->
 <div id="over-modal" class="modal hidden">
