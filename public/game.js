@@ -6,8 +6,9 @@ const { BY_ID, RANK_COLOR } = ABC;
 let ws = null;
 let you = 0;
 let state = null;
-let clipQueue = [];
-let clipOpen = false;
+let presentationQueue = [];
+let presentationOpen = false;
+let cinematicTimer = null;
 let overShown = false;
 let audioCtx = null;
 
@@ -62,8 +63,8 @@ function handle(msg) {
 
 function resetToLobby() {
   state = null;
-  clipQueue = [];
-  closeClip();
+  presentationQueue = [];
+  closePresentation();
   $('over-modal').classList.add('hidden');
   $('lobby-wait').classList.add('hidden');
   $('btn-create').disabled = false;
@@ -92,6 +93,14 @@ $('btn-join').onclick = () => {
 $('inp-code').addEventListener('keydown', e => { if (e.key === 'Enter') $('btn-join').click(); });
 
 /* ── Renderização de cartas ── */
+function portraitForCard(card) {
+  if (card.spd >= card.atk + 18) return 'runner';
+  if (card.def >= card.atk - 3) return 'guardian';
+  if (card.rank === 'SSS' || card.atk >= 100) return 'channeler';
+  if (card.spd >= 80) return 'duelist';
+  return 'striker';
+}
+
 function cardEl(id, opts = {}) {
   const c = BY_ID[id];
   const dyn = opts.dyn || null;
@@ -107,7 +116,10 @@ function cardEl(id, opts = {}) {
   const energy = dyn ? dyn.energy : 0;
   el.innerHTML = `
     <span class="rank">${c.rank}</span>
-    <div class="art" style="background:linear-gradient(135deg,${c.colors[0]},${c.colors[1]})">${c.emoji}</div>
+    <div class="art" style="background:linear-gradient(135deg,${c.colors[0]},${c.colors[1]})">
+      <span class="fighter-silhouette" aria-hidden="true"></span>
+      <span class="fighter-sigil" aria-hidden="true">✦</span>
+    </div>
     <div class="cname">${c.name}</div>
     <div class="cform">${c.form}</div>
     <div class="canime">${c.anime}</div>
@@ -120,6 +132,7 @@ function cardEl(id, opts = {}) {
     <div class="hptext">${hp}/${c.hp}</div>
     <div class="energy">${[0, 1, 2, 3].map(i => `<i class="${i < energy ? 'on' : ''}"></i>`).join('')}</div>` : ''}
   `;
+  el.querySelector('.fighter-silhouette').style.setProperty('--fighter-image', `url("/fighters/${portraitForCard(c)}.svg")`);
   if (opts.onclick) el.addEventListener('click', opts.onclick);
   return el;
 }
@@ -174,6 +187,14 @@ function renderBattle() {
       : '<span class="foe-turn">Turno do rival…</span>';
   }
   $('battle-status').innerHTML = statusHtml;
+  $('battle-action-label').textContent = state.phase === 'over' ? 'PARTIDA ENCERRADA'
+    : forced ? 'ESCOLHA UM ALIADO'
+    : myTurn ? 'SUA VEZ DE AGIR'
+    : state.mustSwitch === 1 - you ? 'RIVAL ESCOLHENDO'
+    : 'TURNO DO RIVAL';
+  $('switch-hint').textContent = forced ? 'Sua carta caiu: escolha uma carta viva.'
+    : myTurn ? 'Trocar de carta consome sua ação.'
+    : 'Aguarde seu turno para trocar de carta.';
 
   const myActive = $('my-active');
   const foeActive = $('foe-active');
@@ -186,11 +207,11 @@ function renderBattle() {
     foeActive.appendChild(cardEl(foe.team[foe.active].id, { big: true, dyn: foe.team[foe.active], glow: true }));
   }
 
-  renderBattleTeam($('my-team'), me, myTurn || forced);
+  renderBattleTeam($('my-team'), me, (myTurn || forced) && !presentationOpen && !presentationQueue.length);
   renderBattleTeam($('foe-team'), foe, false);
 
   const activeDyn = me.active !== null ? me.team[me.active] : null;
-  const canAct = myTurn && !clipOpen && !clipQueue.length && state.phase === 'battle';
+  const canAct = myTurn && !presentationOpen && !presentationQueue.length && state.phase === 'battle';
   $('btn-attack').disabled = !canAct;
   $('btn-special').disabled = !canAct || !activeDyn || activeDyn.energy < 3;
 }
@@ -216,32 +237,49 @@ function playEvents(events) {
     if (ev.type === 'attack') {
       setTimeout(() => attackFx(ev), delay);
       delay += 250;
-    } else if (ev.type === 'clip') {
-      clipQueue.push(ev);
+    } else if (ev.type === 'cinematic') {
+      presentationQueue.push(ev);
     } else if (ev.type === 'gameover') {
       setTimeout(() => showOver(ev.winner), delay + 600);
     }
   }
-  if (clipQueue.length && !clipOpen) setTimeout(openNextClip, delay + 500);
+  if (presentationQueue.length && !presentationOpen) setTimeout(openNextPresentation, delay + 500);
   renderLog();
+  if (presentationQueue.length && state && state.phase === 'battle') renderBattle();
 }
 
 function attackFx(ev) {
   const targetSide = ev.player === you ? 'foe-active' : 'my-active';
+  const attackerSide = ev.player === you ? 'my-active' : 'foe-active';
   const targetEl = $(targetSide).querySelector('.card');
-  const arena = $('arena');
+  const attackerEl = $(attackerSide).querySelector('.card');
   const fx = $('fx-layer');
+  const arena = $('arena');
+  if (attackerEl) {
+    const attackClass = ev.special ? 'special-lunge' : 'attack-lunge';
+    const directionClass = ev.player === you ? 'attack-from-right' : 'attack-from-left';
+    attackerEl.classList.remove('attack-lunge', 'special-lunge', 'attack-from-right', 'attack-from-left');
+    void attackerEl.offsetWidth;
+    attackerEl.classList.add(attackClass, directionClass);
+    setTimeout(() => attackerEl.classList.remove(attackClass, directionClass), ev.special ? 680 : 420);
+  }
+  if (ev.special || ev.crit) {
+    arena.classList.remove('impact');
+    void arena.offsetWidth;
+    arena.classList.add('impact');
+    setTimeout(() => arena.classList.remove('impact'), 420);
+  }
   if (targetEl) {
     targetEl.classList.remove('shake');
     void targetEl.offsetWidth;
     targetEl.classList.add('shake');
     const r = targetEl.getBoundingClientRect();
-    const ar = arena.getBoundingClientRect();
+    const fr = fx.getBoundingClientRect();
     const float = document.createElement('div');
     float.className = 'dmg-float' + (ev.crit ? ' crit' : '');
     float.textContent = (ev.crit ? '💥 ' : '-') + ev.dmg;
-    float.style.left = (r.left - ar.left + r.width / 2 - 30) + 'px';
-    float.style.top = (r.top - ar.top + 20) + 'px';
+    float.style.left = (r.left - fr.left + r.width / 2 - 30) + 'px';
+    float.style.top = (r.top - fr.top + 20) + 'px';
     fx.appendChild(float);
     setTimeout(() => float.remove(), 1200);
   }
@@ -273,28 +311,35 @@ function escapeHtml(s) {
   return s.replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 }
 
-/* ── Modal do clipe (golpe famoso) ── */
-function openNextClip() {
-  if (clipOpen || !clipQueue.length) return;
-  const ev = clipQueue.shift();
+/* ── Apresentação original do golpe, integrada à arena ── */
+function openNextPresentation() {
+  if (presentationOpen || !presentationQueue.length) return;
+  const ev = presentationQueue.shift();
   const c = BY_ID[ev.cardId];
-  clipOpen = true;
-  $('clip-title').textContent = (ev.reason === 'special' ? '🌟 GOLPE ESPECIAL: ' : '⚡ ATIVAÇÃO: ') + c.move;
-  $('clip-sub').textContent = c.name + ' — ' + c.form + ' • ' + c.clipTitle + ' (' + c.anime + ')';
-  $('clip-iframe').src = 'https://www.youtube-nocookie.com/embed/' + c.clip +
-    '?autoplay=1&mute=1&rel=0&playsinline=1&modestbranding=1';
-  $('clip-modal').classList.remove('hidden');
+  const overlay = $('move-cinematic');
+  overlay.classList.remove('hidden', 'is-special', 'is-activation');
+  void overlay.offsetWidth;
+  overlay.classList.add(ev.reason === 'special' ? 'is-special' : 'is-activation');
+  presentationOpen = true;
+  $('move-kicker').textContent = ev.reason === 'special' ? 'GOLPE ESPECIAL' : 'ENTRADA NA ARENA';
+  $('move-title').textContent = ev.reason === 'special' ? c.move : c.form;
+  $('move-sub').textContent = c.name + ' · ' + c.anime;
   if (state && state.phase === 'battle') renderBattle();
+  cinematicTimer = setTimeout(() => {
+    overlay.classList.add('hidden');
+    presentationOpen = false;
+    if (presentationQueue.length) setTimeout(openNextPresentation, 180);
+    else if (state && state.phase === 'battle') renderBattle();
+  }, ev.reason === 'special' ? 1750 : 1000);
 }
 
-function closeClip() {
-  clipOpen = false;
-  $('clip-modal').classList.add('hidden');
-  $('clip-iframe').src = '';
-  if (clipQueue.length) setTimeout(openNextClip, 300);
+function closePresentation() {
+  clearTimeout(cinematicTimer);
+  presentationOpen = false;
+  $('move-cinematic').classList.add('hidden');
+  if (presentationQueue.length) setTimeout(openNextPresentation, 300);
   else if (state && state.phase === 'battle') renderBattle();
 }
-$('btn-clip-close').onclick = closeClip;
 
 /* ── Fim de jogo ── */
 function showOver(winner) {

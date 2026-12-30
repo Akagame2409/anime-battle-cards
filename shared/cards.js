@@ -1,7 +1,7 @@
 /* Banco de cartas — compatível com Node (require) e navegador (window.ABC_CARDS).
  * Status inspirados na escala de poder mostrada nos animes.
  * rank: D < C < B < A < S < SS < SSS
- * clip: vídeo do YouTube (embed) do golpe famoso / transformação.
+ * clip: metadado de referência legado; a interface não carrega vídeos externos.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();

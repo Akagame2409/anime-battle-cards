@@ -19,6 +19,7 @@ const MIME = {
   '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
+  '.zip': 'application/zip',
   '.png': 'image/png',
   '.ico': 'image/x-icon'
 };
@@ -34,7 +35,11 @@ const server = http.createServer((req, res) => {
   if (!file.startsWith(base)) { res.writeHead(403); return res.end('Forbidden'); }
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404); return res.end('Not found'); }
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
+    const headers = { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' };
+    if (path.extname(file) === '.zip') {
+      headers['Content-Disposition'] = `attachment; filename="${path.basename(file)}"`;
+    }
+    res.writeHead(200, headers);
     res.end(data);
   });
 });
@@ -165,7 +170,7 @@ function startBattle(room) {
   room.turn = s0 === s1 ? crypto.randomInt(2) : (s0 > s1 ? 0 : 1);
   pushLog(room, 'A batalha começou! ' + room.players[room.turn].name + ' ataca primeiro (maior velocidade).');
   const events = room.players.map((p, i) => ({
-    type: 'clip', player: i, cardId: p.team[0].id, reason: 'activation'
+    type: 'cinematic', player: i, cardId: p.team[0].id, reason: 'activation'
   }));
   broadcast(room, { t: 'state', state: publicState(room), events });
 }
@@ -199,7 +204,7 @@ function battleAction(room, idx, msg) {
     room.mustSwitch = null;
     const cid = me.team[target].id;
     pushLog(room, `${me.name} enviou ${BY_ID[cid].name} (${BY_ID[cid].form})!`);
-    events.push({ type: 'clip', player: idx, cardId: cid, reason: 'activation' });
+    events.push({ type: 'cinematic', player: idx, cardId: cid, reason: 'activation' });
     broadcast(room, { t: 'state', state: publicState(room), events });
     return;
   }
@@ -214,7 +219,7 @@ function battleAction(room, idx, msg) {
     me.active = target;
     const cid = me.team[target].id;
     pushLog(room, `${me.name} trocou para ${BY_ID[cid].name} (${BY_ID[cid].form}).`);
-    events.push({ type: 'clip', player: idx, cardId: cid, reason: 'activation' });
+    events.push({ type: 'cinematic', player: idx, cardId: cid, reason: 'activation' });
     room.turn = 1 - idx;
     broadcast(room, { t: 'state', state: publicState(room), events });
     return;
@@ -239,7 +244,7 @@ function battleAction(room, idx, msg) {
     dmg, crit, special, move: a.move, targetHp: def.hp
   });
   pushLog(room, `${a.name} usou ${a.move}${special ? ' (ESPECIAL)' : ''} em ${d.name}: ${dmg} de dano${crit ? ' — CRÍTICO!' : '.'}`);
-  if (special) events.push({ type: 'clip', player: idx, cardId: att.id, reason: 'special' });
+  if (special) events.push({ type: 'cinematic', player: idx, cardId: att.id, reason: 'special' });
 
   if (def.hp <= 0) {
     pushLog(room, `${d.name} (${d.form}) foi derrotado!`);
