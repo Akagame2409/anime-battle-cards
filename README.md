@@ -40,6 +40,10 @@ npm start
 
 Depois, abra `http://localhost:3000`. O ZIP contém o código-fonte e os assets; não é um instalador nativo. Para partidas pela internet, o servidor ainda precisa ser hospedado.
 
+## 📱 Android
+
+O projeto nativo Android está em [`android/`](android/). Abra essa pasta no Android Studio e conecte o app a um servidor do jogo; os passos, incluindo o endereço para emulador ou celular na rede local, estão no [guia Android](android/README.md). O app Android é um cliente e precisa de uma instância do servidor para jogar partidas multiplayer.
+
 ## 🧪 Testes
 
 Com o servidor rodando em `localhost:3000`:
