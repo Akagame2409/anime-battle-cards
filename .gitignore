@@ -2,7 +2,3 @@ node_modules/
 npm-debug.log*
 .env
 .DS_Store
-android/.gradle/
-android/local.properties
-android/build/
-android/app/build/

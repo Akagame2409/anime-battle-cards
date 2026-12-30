@@ -3,6 +3,11 @@
 const $ = id => document.getElementById(id);
 const { BY_ID, RANK_COLOR } = ABC;
 
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register('/android/service-worker.js', { scope: '/' })
+    .catch(error => console.error('Não foi possível registrar o app web do Anime Clash.', error));
+}
+
 let ws = null;
 let you = 0;
 let state = null;

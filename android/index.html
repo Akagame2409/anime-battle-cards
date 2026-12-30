@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080a12">
+  <meta name="description" content="Instale Anime Clash no Android e entre na arena.">
+  <link rel="manifest" href="/android/manifest.webmanifest">
+  <link rel="icon" href="/android/icon.svg" type="image/svg+xml">
+  <title>Anime Clash para Android</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #080a12; color: #f5f3f0; }
+    * { box-sizing: border-box; }
+    body { min-height: 100svh; margin: 0; display: grid; place-items: center; padding: 24px; background: radial-gradient(ellipse at 50% 0, #22263a, #080a12 66%); }
+    main { width: min(440px, 100%); padding: 28px; border: 1px solid #293044; border-radius: 16px; background: #111522; box-shadow: 0 24px 70px #0008; }
+    .mark { width: 68px; height: 68px; margin-bottom: 24px; }
+    .eyebrow { color: #ff8155; font-size: .72rem; font-weight: 800; letter-spacing: .18em; }
+    h1 { margin: 10px 0; font-size: clamp(2.2rem, 11vw, 3.2rem); line-height: .96; text-transform: uppercase; }
+    h1 em { color: #ff8155; font-style: normal; }
+    p { color: #aab1c1; line-height: 1.65; }
+    .actions { display: grid; gap: 10px; margin-top: 24px; }
+    a, button { min-height: 52px; display: flex; align-items: center; justify-content: center; padding: 12px 16px; border: 1px solid #30394f; border-radius: 8px; background: #20283a; color: #f5f3f0; font: inherit; font-weight: 800; text-align: center; text-decoration: none; }
+    a.primary, button { border-color: #ff6b35; background: linear-gradient(110deg, #ff6138, #e84632); }
+    button[hidden] { display: none; }
+    .note { margin: 18px 0 0; padding-top: 15px; border-top: 1px solid #293044; font-size: .78rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <img class="mark" src="/android/icon.svg" alt="">
+    <p class="eyebrow">BATTLE CARDS · JOGO WEB</p>
+    <h1>Anime <em>Clash</em></h1>
+    <p>Jogue no Android pelo navegador ou instale na tela inicial. O app usa a mesma experiência HTML responsiva e precisa de um servidor ativo para partidas multiplayer.</p>
+    <div class="actions">
+      <a class="primary" href="/">JOGAR AGORA</a>
+      <button id="install-app" type="button" hidden>INSTALAR NO ANDROID</button>
+    </div>
+    <p class="note">Para instalar: abra esta página no Chrome, toque em <b>⋮</b> e escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>. A instalação requer uma conexão HTTPS.</p>
+  </main>
+  <script>
+    if ('serviceWorker' in navigator && window.isSecureContext) {
+      navigator.serviceWorker.register('/android/service-worker.js', { scope: '/' })
+        .catch(error => console.error('Não foi possível preparar a instalação offline do Anime Clash.', error));
+    }
+
+    let installPrompt;
+    const installButton = document.getElementById('install-app');
+    window.addEventListener('beforeinstallprompt', event => {
+      event.preventDefault();
+      installPrompt = event;
+      installButton.hidden = false;
+    });
+    installButton.addEventListener('click', async () => {
+      if (!installPrompt) return;
+      await installPrompt.prompt();
+      installPrompt = null;
+      installButton.hidden = true;
+    });
+    window.addEventListener('appinstalled', () => {
+      installButton.hidden = true;
+      installPrompt = null;
+    });
+  </script>
+</body>
+</html>

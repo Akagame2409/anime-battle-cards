@@ -42,7 +42,7 @@ Depois, abra `http://localhost:3000`. O ZIP contém o código-fonte e os assets;
 
 ## 📱 Android
 
-O projeto nativo Android está em [`android/`](android/). Abra essa pasta no Android Studio e conecte o app a um servidor do jogo; os passos, incluindo o endereço para emulador ou celular na rede local, estão no [guia Android](android/README.md). O app Android é um cliente e precisa de uma instância do servidor para jogar partidas multiplayer.
+Anime Clash funciona no Android pelo navegador e pode ser instalado como PWA, sem APK. Abra `https://SEU-DOMINIO/android/index.html` no Chrome e escolha **Instalar app** ou **Adicionar à tela inicial**. A pasta [`android/`](android/) contém a página, o manifesto, o ícone e o service worker; consulte o [guia de instalação](android/README.md). Para instalar, hospede o site via HTTPS; partidas multiplayer sempre precisam de um servidor ativo.
 
 ## 🧪 Testes
 
@@ -90,6 +90,7 @@ As ilustrações SVG incluídas são silhuetas originais e genéricas, não retr
 │   ├── game.js        # Cliente WebSocket, renderização e efeitos
 │   ├── fighters/      # Ilustrações SVG originais dos arquétipos de lutador
 │   └── download/      # ZIP baixável do código-fonte do jogo
+├── android/           # Entrada HTML, manifesto e service worker para instalar no Android
 └── test/simulate.js   # Partida completa automatizada com 2 clientes WS
 ```
 

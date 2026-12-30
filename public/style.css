@@ -267,7 +267,7 @@ em { color: var(--accent); font-style: normal; }
 .brand-name small { display: block; color: #778096; font: 700 .55rem 'Segoe UI', sans-serif; letter-spacing: .24em; margin-top: 2px; }
 .online-chip { display: flex; align-items: center; gap: 9px; color: #b7c1d3; font-size: .65rem; font-weight: 800; letter-spacing: .14em; }
 .online-chip i { width: 7px; height: 7px; background: #48d597; border-radius: 50%; box-shadow: 0 0 12px #48d597; }
-.download-link { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid rgba(255,107,53,.42); border-radius: 6px; background: rgba(255,107,53,.08); color: #f5f3f0; font-size: .61rem; font-weight: 900; letter-spacing: .1em; text-decoration: none; transition: background .16s, border-color .16s, transform .16s; }
+.download-link { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid rgba(255,107,53,.42); border-radius: 6px; background: rgba(255,107,53,.08); color: #f5f3f0; font: inherit; font-size: .61rem; font-weight: 900; letter-spacing: .1em; text-decoration: none; cursor: pointer; transition: background .16s, border-color .16s, transform .16s; }
 .download-link b { color: #ff9a76; font-size: .58rem; }
 .download-link:hover { transform: translateY(-1px); border-color: var(--accent); background: rgba(255,107,53,.17); }
 
@@ -319,6 +319,7 @@ em { color: var(--accent); font-style: normal; }
 .caption-line { width: 30px; height: 1px; background: var(--accent); }
 .lobby-footer { display: flex; justify-content: space-between; padding: 15px 0 0; border-top: 1px solid var(--line); color: #727b8e; font-size: .57rem; font-weight: 800; letter-spacing: .12em; }
 .lobby-footer b { color: var(--accent); padding: 0 5px; }
+.lobby-footer a { color: #ff9a76; text-decoration: none; }
 .lobby-hint { display: none; }
 @keyframes cardFloat { 0%,100% { transform: rotateY(-10deg) rotateZ(4deg) translateY(0); } 50% { transform: rotateY(-7deg) rotateZ(2deg) translateY(-10px); } }
 

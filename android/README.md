@@ -1,22 +1,16 @@
-# Anime Clash para Android
+# Anime Clash para Android (HTML/PWA)
 
-Este diretório contém o projeto Android nativo que abre o jogo web em um `WebView`, preservando lobby, draft, partidas multiplayer e os assets atuais. O app não inclui um servidor de partidas; ele precisa alcançar uma instância do servidor Anime Clash.
+Esta versão é um app web instalável, sem APK e sem projeto Android Studio. A interface do jogo continua em HTML/CSS/JavaScript responsivo; o diretório `android/` contém a página de instalação, o manifesto, o ícone e o service worker usados para instalá-la no Android.
 
-## Conectar
+## Usar no Android
 
-1. Inicie o servidor na máquina que hospeda o jogo (`npm install` e `npm start`) ou publique-o em um serviço com suporte a WebSocket.
-2. No app, informe o endereço base do servidor:
-   - Emulador Android: `http://10.0.2.2:3000`
-   - Celular na mesma rede Wi-Fi: `http://IP-DO-COMPUTADOR:3000`
-   - Servidor publicado: use a URL `https://...`.
-3. Toque em **Conectar ao jogo** e crie ou entre numa sala.
+1. Hospede o jogo com HTTPS e suporte a WebSocket. O servidor Node incluído atende essas rotas; em produção, use um host HTTPS ou proxy reverso.
+2. Abra `https://SEU-DOMINIO/android/index.html` no Chrome do Android.
+3. Toque em **Instalar no Android** quando aparecer ou abra o menu `⋮` e selecione **Instalar app** / **Adicionar à tela inicial**.
+4. Abra Anime Clash pela tela inicial. O ícone leva diretamente ao jogo.
 
-Para o celular acessar o computador pela rede local, os dois precisam estar na mesma rede e a porta do servidor deve estar acessível. Prefira HTTPS fora de uma rede local confiável.
+Também é possível usar o jogo sem instalar, abrindo a URL principal do site no navegador. HTTP em `localhost` ou IP da rede local serve para testar o jogo, mas a instalação PWA requer um contexto seguro (HTTPS).
 
-## Abrir e compilar
+## Limites offline
 
-Abra este diretório no Android Studio com Android SDK 35 instalado. O projeto usa Android Gradle Plugin 8.7.3, Gradle 8.9 e Java 17; o `minSdk` é 23 (Android 6.0).
-
-No Android Studio, use **Build > Build APK(s)**. O APK de depuração será gerado em `app/build/outputs/apk/debug/`. Também é possível compilar com `./gradlew assembleDebug` (Windows: `gradlew.bat assembleDebug`) a partir desta pasta; o Gradle Wrapper baixa a distribuição 8.9 na primeira execução.
-
-O acesso HTTP sem TLS é permitido para desenvolvimento e servidores locais. O app só navega no host, esquema e porta do servidor configurado, bloqueia certificados HTTPS inválidos e não permite acesso do WebView a arquivos locais.
+O service worker mantém a interface e os assets em cache para que a estrutura do app possa abrir sem rede. Lobby multiplayer e partidas precisam de conexão com o servidor; o cache não simula nem armazena partidas.

@@ -18,6 +18,7 @@ const MIME = {
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.zip': 'application/zip',
   '.png': 'image/png',
@@ -27,17 +28,35 @@ const MIME = {
 const server = http.createServer((req, res) => {
   let urlPath = decodeURIComponent(req.url.split('?')[0]);
   if (urlPath === '/') urlPath = '/index.html';
-  const base = urlPath.startsWith('/shared/')
+  const isSharedPath = urlPath.startsWith('/shared/');
+  const isAndroidPath = urlPath === '/android' || urlPath === '/android/'
+    || urlPath.startsWith('/android/');
+  const base = isSharedPath
     ? path.join(__dirname, 'shared')
-    : path.join(__dirname, 'public');
-  const rel = urlPath.startsWith('/shared/') ? urlPath.slice(8) : urlPath;
+    : isAndroidPath
+      ? path.join(__dirname, 'android')
+      : path.join(__dirname, 'public');
+  const rel = isSharedPath
+    ? urlPath.slice(8)
+    : urlPath === '/android' || urlPath === '/android/'
+      ? 'index.html'
+      : isAndroidPath
+        ? urlPath.slice(9)
+        : urlPath;
   const file = path.normalize(path.join(base, rel));
-  if (!file.startsWith(base)) { res.writeHead(403); return res.end('Forbidden'); }
+  const relativeFile = path.relative(base, file);
+  if (relativeFile === '..' || relativeFile.startsWith('..' + path.sep) || path.isAbsolute(relativeFile)) {
+    res.writeHead(403);
+    return res.end('Forbidden');
+  }
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404); return res.end('Not found'); }
     const headers = { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' };
     if (path.extname(file) === '.zip') {
       headers['Content-Disposition'] = `attachment; filename="${path.basename(file)}"`;
+    }
+    if (urlPath === '/android/service-worker.js') {
+      headers['Service-Worker-Allowed'] = '/';
     }
     res.writeHead(200, headers);
     res.end(data);
